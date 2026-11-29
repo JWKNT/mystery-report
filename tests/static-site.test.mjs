@@ -13,7 +13,6 @@ async function source(relativePath) {
 
 async function datasets() {
   const context = { window: {} };
-  vm.runInNewContext(await source("data/v3/consensus-data.js"), context);
   vm.runInNewContext(await source("data/consensus-data.js"), context);
   return context.window.MYSTERY_CONSENSUS_DATASETS;
 }
@@ -28,9 +27,8 @@ test("page imports the shared site theme and exposes the core controls", async (
   assert.match(html, /\/site-theme\/v2\/base\.css/);
   assert.match(html, /favicons\/mystery-report\.png/);
   assert.match(html, /<details class="sort-details">[\s\S]*<summary>Advanced sorting<\/summary>/);
-  assert.match(html, /data\/v3\/consensus-data\.js/);
-  assert.match(html, /assets\/app\.js\?v=20261002-filter-focus/);
-  assert.match(html, /href="\?dataset=v1" data-dataset="v1">Version 1 · four axes<[\s\S]*href="\?dataset=v2" data-dataset="v2">Version 2 · five axes</);
+  assert.doesNotMatch(html, /data\/v3\/|dataset-tabs|data-dataset/);
+  assert.match(html, /assets\/app\.js\?v=20261129-one-dataset/);
   assert.match(html, /<h1 id="results-title">Works<\/h1>/);
   assert.match(html, /data-view="works"/);
   assert.match(html, /data-view="selections"/);
@@ -204,77 +202,6 @@ test("consensus scores combine rank adjustment, Bayesian shrinkage, and uncertai
   assert.ok(data.works.slice(0, 25).every((work) => work[10] >= 60));
 });
 
-test("v3 preserves its four axes while using the v4 uncertainty treatment", async () => {
-  const data = (await datasets()).v3;
-  assert.equal(data.meta.agents, 100);
-  assert.equal(data.meta.works, 1_034);
-  assert.equal(data.meta.observations, 19_988);
-  assert.equal(data.meta.selections, 29_997);
-  assert.equal(data.meta.verified_singletons, 192);
-  assert.equal(data.meta.excluded, 3);
-  assert.equal(data.meta.priorStrength, 10);
-  assert.equal(data.meta.lowerBoundZ, 1.645);
-  assert.ok(data.meta.globalCompositeSd > 8.2 && data.meta.globalCompositeSd < 8.3);
-  assert.deepEqual(Array.from(data.axes, (axis) => axis.key), ["influence", "ambition", "fairness", "originality"]);
-  assert.deepEqual(Array.from(data.axes, (axis) => axis.weight), [0.1, 0.4, 0.25, 0.25]);
-  assert.deepEqual(Array.from(data.selectionAxes), ["ambition", "fairness", "originality"]);
-  assert.equal(data.axes.reduce((sum, axis) => sum + axis.weight, 0), 1);
-  assert.ok(data.works.every((row) => row.length === 30));
-  assert.ok(data.selections.every((row) => row.length === 13));
-
-  for (const work of data.works) {
-    const expectedPosterior = data.axes.reduce((sum, axis, index) => sum + axis.weight * work[12 + index], 0);
-    const expectedPenalty = data.meta.lowerBoundZ * data.meta.globalCompositeSd / Math.sqrt(work[10]);
-    assert.ok(Math.abs(expectedPosterior - work[7]) < 1e-5);
-    assert.ok(Math.abs(expectedPenalty - work[9]) < 1e-5);
-    assert.ok(Math.abs(work[7] - work[9] - work[6]) < 1e-5);
-  }
-  assert.deepEqual(
-    Array.from(data.works.slice(0, 3), (work) => data.strings[work[1]]),
-    ["Outer Wilds", "Return of the Obra Dinn", "Umineko When They Cry"],
-  );
-  const goldenIdol = data.works.filter((work) => data.strings[work[1]] === "The Golden Idol Series");
-  assert.equal(goldenIdol.length, 1);
-  assert.equal(goldenIdol[0][10], 99);
-  const danganronpa = data.works.filter((work) => data.strings[work[1]] === "Danganronpa");
-  assert.equal(danganronpa.length, 1);
-  assert.equal(danganronpa[0][10], 54);
-  assert.equal(data.works.filter((work) => [
-    "Danganronpa: Trigger Happy Havoc",
-    "Danganronpa 2: Goodbye Despair",
-    "Danganronpa V3: Killing Harmony",
-  ].includes(data.strings[work[1]])).length, 0);
-  assert.ok(data.works.slice(0, 100).every((work) => work[10] >= 10));
-});
-
-test("repository publishes the v3 aggregate and all 100 v3 source reports", async () => {
-  const aggregate = JSON.parse(await source("data/v3/aggregate.json"));
-  assert.equal(aggregate.agent_count, 100);
-  assert.equal(aggregate.works.length, 1_034);
-  assert.equal(aggregate.raw_selections.length, 29_997);
-  assert.equal(aggregate.collected_raw_selection_count, 30_000);
-  assert.equal(aggregate.excluded_raw_selection_count, 3);
-  assert.equal(aggregate.unique_agent_work_observation_count, 19_988);
-  assert.equal(aggregate.method.prior_strength, 10);
-  assert.equal(aggregate.method.lower_bound_z, 1.645);
-  assert.equal(aggregate.method.confidence_support_denominator, "sqrt(actual agent support)");
-
-  const singletons = JSON.parse(await source("data/v3/audit/singletons.json"));
-  const verifiedSingletons = JSON.parse(await source("data/v3/audit/singleton-verification-final.json"));
-  assert.deepEqual(verifiedSingletons.map((record) => record.work), singletons);
-
-  const rawDirectory = path.join(root, "data", "v3", "raw_agents");
-  const filenames = (await readdir(rawDirectory))
-    .filter((filename) => /^agent_\d{3}\.json$/.test(filename))
-    .sort();
-  assert.equal(filenames.length, 100);
-  const reports = await Promise.all(
-    filenames.map(async (filename) => JSON.parse(await readFile(path.join(rawDirectory, filename), "utf8"))),
-  );
-  assert.ok(reports.every((report) => Object.keys(report.axes).sort().join(",") === "ambition,fairness,originality"));
-  assert.ok(reports.every((report) => Object.values(report.axes).every((ranking) => ranking.length === 100)));
-});
-
 test("application code supports sorting, filtering, pagination, details, and export", async () => {
   const app = await source("assets/app.js");
   assert.match(app, /data-sort/);
@@ -290,8 +217,7 @@ test("application code supports sorting, filtering, pagination, details, and exp
   assert.match(app, /placementAdjustedStart \+ axisIndex/);
   assert.match(app, /selectionAxes/);
   assert.match(app, /MYSTERY_CONSENSUS_DATASETS/);
-  assert.match(app, /requestedDataset/);
-  assert.match(app, /\["v1", "v3"\]\.includes\(requestedDataset\)/);
+  assert.match(app, /searchParams\.delete\("dataset"\)/);
   assert.match(app, /replaceState\(null, "", canonicalUrl\)/);
   assert.match(app, /categoryDescriptions/);
   assert.match(app, /column\.kind === "year"/);

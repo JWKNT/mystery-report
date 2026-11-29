@@ -19,35 +19,6 @@ main {
   padding-top: 16px;
 }
 
-.dataset-tabs {
-  display: flex;
-  gap: 26px;
-  margin-bottom: 0;
-  border-bottom: 1px solid var(--line);
-}
-
-.dataset-tabs a {
-  position: relative;
-  bottom: -1px;
-  padding: 10px 0 12px;
-  border-bottom: 2px solid transparent;
-  color: var(--muted-strong);
-  font: var(--text-ui, .875rem)/1.4 var(--ui, var(--serif));
-  text-decoration: none;
-}
-
-.dataset-tabs a:hover,
-.dataset-tabs a:focus-visible {
-  color: var(--blue-dark);
-}
-
-.dataset-tabs a.is-active,
-.dataset-tabs a[aria-current="page"] {
-  border-bottom-color: var(--blue);
-  color: var(--blue-dark);
-  font-weight: 600;
-}
-
 .controls {
   padding: 18px 0 10px;
 }

@@ -2,16 +2,12 @@
   "use strict";
 
   const datasets = window.MYSTERY_CONSENSUS_DATASETS || {};
-  const requestedDataset = new URLSearchParams(window.location.search).get("dataset");
-  const publicDataset = ["v1", "v3"].includes(requestedDataset) ? "v1" : "v2";
-  const datasetKey = publicDataset === "v1" ? "v3" : "v4";
-  const publicVersion = publicDataset === "v1" ? "version-1" : "version-2";
-  if (["v3", "v4"].includes(requestedDataset)) {
+  if (new URLSearchParams(window.location.search).has("dataset")) {
     const canonicalUrl = new URL(window.location.href);
-    canonicalUrl.searchParams.set("dataset", publicDataset);
+    canonicalUrl.searchParams.delete("dataset");
     window.history.replaceState(null, "", canonicalUrl);
   }
-  const data = datasets[datasetKey] || window.MYSTERY_CONSENSUS_DATA;
+  const data = datasets.v4 || window.MYSTERY_CONSENSUS_DATA;
   if (!data || !Array.isArray(data.works) || !Array.isArray(data.selections)) {
     document.querySelector("#result-status").textContent = "The embedded dataset could not be loaded.";
     return;
@@ -96,7 +92,6 @@
     dialogSelectionStats: document.querySelector("#dialog-selection-stats"),
     dialogAxisBody: document.querySelector("#dialog-axis-body"),
     viewWorkPlacements: document.querySelector("#view-work-placements"),
-    datasetTabs: [...document.querySelectorAll("[data-dataset]")],
     categoryGuide: document.querySelector("#category-guide"),
   };
 
@@ -414,8 +409,8 @@
     const link = document.createElement("a");
     link.href = url;
     link.download = state.view === "works"
-      ? `mystery-report-${publicVersion}-works.csv`
-      : `mystery-report-${publicVersion}-raw-selections.csv`;
+      ? "mystery-report-works.csv"
+      : "mystery-report-raw-selections.csv";
     document.body.append(link);
     link.click();
     link.remove();
@@ -423,12 +418,6 @@
   }
 
   function populateControls() {
-    els.datasetTabs.forEach((tab) => {
-      const active = tab.dataset.dataset === publicDataset;
-      tab.classList.toggle("is-active", active);
-      if (active) tab.setAttribute("aria-current", "page");
-      else tab.removeAttribute("aria-current");
-    });
     els.axis.insertAdjacentHTML("beforeend", selectionLists.map((selection, index) => `<option value="${index}">${escapeHtml(selection.label)}</option>`).join(""));
     const media = [...new Set([...works.map((row) => text(row[5])), ...selections.map((row) => text(row[7]))])].sort((a, b) => a.localeCompare(b));
     els.medium.insertAdjacentHTML("beforeend", media.map((medium) => `<option value="${escapeHtml(medium)}">${escapeHtml(medium.replaceAll("_", " "))}</option>`).join(""));
