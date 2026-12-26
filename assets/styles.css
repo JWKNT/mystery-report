@@ -196,6 +196,13 @@ table {
 .results-table th.axis-column { width: 10.5%; }
 .results-table th.axis-column button { padding-inline: 4px 8px; }
 .results-table .axis-summary { display: none; }
+.axis-weight {
+  display: block;
+  color: var(--muted);
+  font: var(--text-meta)/1.35 var(--ui);
+}
+.results-table th:not(.axis-column) { vertical-align: middle; }
+.results-table td[data-column="place"] .row-meta { text-wrap: balance; }
 
 th {
   padding: 0;
@@ -388,16 +395,21 @@ code {
   background: var(--surface);
   font: .88em/1.4 var(--mono);
 }
-.dialog-kicker {
-  margin: 0;
+.dialog-heading {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .375rem 1rem;
+  margin-right: 42px;
+}
+
+.dialog-rank {
   color: var(--blue-dark);
-  font: var(--text-meta, .75rem)/1.4 var(--mono);
-  text-transform: uppercase;
+  font: var(--text-ui, .875rem)/1.4 var(--mono);
 }
 
 dialog h2 {
-  max-width: calc(100% - 42px);
-  margin: 4px 0 0;
+  margin: 0;
   font-size: 25px;
   font-weight: 700;
   line-height: 1.2;
@@ -421,11 +433,11 @@ dialog h2 {
   border-right: 1px solid var(--line);
 }
 
-.dialog-stats div:first-child {
+.dialog-stats div:nth-child(3n+1) {
   padding-left: 0;
 }
 
-.dialog-stats div:last-child {
+.dialog-stats div:nth-child(3n) {
   padding-right: 0;
   border-right: 0;
 }
@@ -441,6 +453,8 @@ dialog h2 {
   color: var(--blue-dark);
   font: 600 var(--text-ui, .875rem)/1.4 var(--mono);
 }
+
+.dialog-shell { container-type: inline-size; }
 
 .dialog-selection {
   margin-top: 18px;
@@ -463,6 +477,25 @@ dialog h2 {
 
 .selection-stats dt { color: var(--muted); }
 .selection-stats dd { margin: 2px 0 0; overflow-wrap: anywhere; }
+
+@container (min-width: 52rem) {
+  .dialog-stats {
+    grid-template-columns: repeat(4, auto) 1fr 1fr;
+  }
+
+  .dialog-stats div:nth-child(4) { padding-left: 12px; }
+  .dialog-stats div:nth-child(3) { padding-right: 12px; border-right: 1px solid var(--line); }
+
+  .selection-stats {
+    grid-template-columns: repeat(15, minmax(0, 1fr));
+  }
+  .selection-stats div { grid-column: span 5; }
+  .selection-stats div:nth-child(n+10) {
+    grid-column: span 3;
+    padding-top: .5rem;
+    border-top: 1px solid var(--line);
+  }
+}
 
 .dialog-table-scroll {
   max-width: 100%;
@@ -491,6 +524,25 @@ dialog h2 {
   font-family: var(--mono);
   text-align: right;
 }
+
+.weight-bar {
+  display: inline-block;
+  width: 3rem;
+  margin-right: .5rem;
+  height: .375rem;
+  background: var(--line);
+  vertical-align: middle;
+}
+
+.weight-bar::before {
+  content: "";
+  display: block;
+  width: var(--weight);
+  height: 100%;
+  background: var(--blue-dark);
+}
+
+.dialog-table td:nth-child(2) { white-space: nowrap; }
 
 .dialog-actions {
   display: flex;

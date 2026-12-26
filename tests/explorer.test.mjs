@@ -201,6 +201,8 @@ test(`wide axis columns retain correct values, sorting, and header focus`, async
   for (const view of views) {
     view.fire("click");
     const isWorks = view.dataset.view === "works";
+    const weights = [...get("#table-head").innerHTML.matchAll(/class="axis-weight">(\d+)% weight/g)].map(m => Number(m[1]));
+    assert.deepEqual(weights, isWorks ? Array.from(data.axes, axis => Math.round(axis.weight * 100)) : []);
     const firstRow = get("#table-body").innerHTML.match(/<tr>(.*?)<\/tr>/)[1];
     const sourceIndex = Number(firstRow.match(isWorks ? /data-open-work="(\d+)"/ : /data-selection="(\d+)"/)[1]);
     const source = isWorks ? data.works[sourceIndex] : data.selections[sourceIndex];

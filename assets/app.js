@@ -84,7 +84,7 @@
     previous: document.querySelector("#previous-page"),
     next: document.querySelector("#next-page"),
     dialog: document.querySelector("#work-dialog"),
-    dialogKicker: document.querySelector("#dialog-kicker"),
+    dialogRank: document.querySelector("#dialog-rank"),
     dialogTitle: document.querySelector("#dialog-title"),
     dialogSubtitle: document.querySelector("#dialog-subtitle"),
     dialogStats: document.querySelector("#dialog-stats"),
@@ -153,6 +153,7 @@
     return [...summaries, ...axes.map((axis) => ({
       ...columns().find((column) => column.key === (isWorks ? axis.key : `score_${axis.key}`)),
       label: axis.short,
+      weight: isWorks ? `${(axis.weight * 100).toFixed(0)}%` : "",
       className: "numeric axis-column",
     }))];
   }
@@ -219,8 +220,9 @@
       const direction = active ? state.sorts[priority].direction : 1;
       const ariaSort = priority === 0 ? (direction === 1 ? "ascending" : "descending") : "";
       const marker = active ? ` <span aria-hidden="true">${direction === 1 ? "↑" : "↓"}</span>` : "";
+      const weight = column.weight ? `<span class="axis-weight">${column.weight} weight</span>` : "";
       const sortDescription = active ? `, ${priority === 0 ? "first" : "second"} sort, ${directionLabel(column.key, direction)}` : "";
-      return `<th scope="col" class="${escapeHtml(column.className || "")}" data-column="${escapeHtml(column.key)}"${ariaSort ? ` aria-sort="${ariaSort}"` : ""}${active ? ` data-sort-priority="${priority + 1}"` : ""}><button type="button" data-sort="${escapeHtml(column.key)}" aria-label="Sort by ${escapeHtml(column.label + sortDescription)}">${escapeHtml(column.label)}${marker}</button></th>`;
+      return `<th scope="col" class="${escapeHtml(column.className || "")}" data-column="${escapeHtml(column.key)}"${ariaSort ? ` aria-sort="${ariaSort}"` : ""}${active ? ` data-sort-priority="${priority + 1}"` : ""}><button type="button" data-sort="${escapeHtml(column.key)}" aria-label="Sort by ${escapeHtml(column.label + sortDescription + (column.weight ? `, ${column.weight} weight` : ""))}">${escapeHtml(column.label)}${marker}${weight}</button></th>`;
     }).join("");
     els.tableHead.querySelectorAll("[data-sort]").forEach((button) => button.addEventListener("click", () => {
       const key = button.dataset.sort;
@@ -250,11 +252,11 @@
         + metadataLine([`${integer(row[10])} ${row[10] === 1 ? "rater" : "raters"}`, percent(row[11])]);
     } else {
       if (column.key === "rawTitle") return workTitleButton(row[8], text(row[4]), sourceIndex)
-        + metadataLine([text(row[5]), row[6], mediumLabel(row[7])])
-        + metadataLine([selectionLabel(row[2])]);
+        + metadataLine([text(row[5]), row[6], mediumLabel(row[7])]);
       if (column.key === "place") {
         const axisIndex = axes.findIndex((axis) => axis.key === selectionLists[row[2]]?.scoreAxis);
         return `<span class="row-score">${escapeHtml(row[3])}</span>`
+          + metadataLine([selectionLabel(row[2])])
           + (axisIndex < 0 ? "" : metadataLine([`${row[9 + axisIndex]} ${axes[axisIndex].short.toLocaleLowerCase()}`], "axis-summary"));
       }
     }
@@ -347,7 +349,7 @@
     const work = works[index];
     if (!work) return;
     state.selectedWork = index;
-    els.dialogKicker.textContent = `Overall rank ${work[0]}`;
+    els.dialogRank.textContent = `Overall rank ${work[0]}`;
     els.dialogTitle.textContent = text(work[1]);
     els.dialogSubtitle.textContent = `${text(work[3])} · ${work[4]} · ${mediumLabel(work[5])}${text(work[2]) ? ` · ${text(work[2])}` : ""}`;
     els.dialogStats.innerHTML = [
@@ -366,7 +368,7 @@
       const selectionIndex = selectionLists.findIndex((selection) => selection.scoreAxis === axis.key);
       const count = selectionIndex < 0 ? "—" : integer(work[selectionCountStart + selectionIndex]);
       const meanRank = selectionIndex < 0 ? "—" : fixed(work[meanPlacementStart + selectionIndex], 2);
-      return `<tr><td>${escapeHtml(axis.label)}</td><td>${(axis.weight * 100).toFixed(0)}%</td><td>${fixed(work[adjustedStart + axisIndex])}</td><td>${fixed(work[placementAdjustedStart + axisIndex])}</td><td>${fixed(work[rawStart + axisIndex])}</td><td>${count}</td><td>${meanRank}</td></tr>`;
+      return `<tr><td>${escapeHtml(axis.label)}</td><td><span class="weight-bar" aria-hidden="true" style="--weight:${axis.weight * 100}%"></span>${(axis.weight * 100).toFixed(0)}%</td><td>${fixed(work[adjustedStart + axisIndex])}</td><td>${fixed(work[placementAdjustedStart + axisIndex])}</td><td>${fixed(work[rawStart + axisIndex])}</td><td>${count}</td><td>${meanRank}</td></tr>`;
     }).join("");
     els.dialog.showModal();
   }

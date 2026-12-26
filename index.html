@@ -22,9 +22,9 @@
     <link rel="stylesheet" href="https://jehlp.net/site-theme/v2/base.css?v=20261009-reading-folio">
     <link rel="stylesheet" href="https://jehlp.net/site-theme/v2/components.css">
     <script src="https://jehlp.net/site-theme/v2/components.js" defer></script>
-    <link rel="stylesheet" href="assets/styles.css?v=20261225-sort">
+    <link rel="stylesheet" href="assets/styles.css?v=20261225-scores">
     <script src="data/consensus-data.js" defer></script>
-    <script src="assets/app.js?v=20261225-sort" defer></script>
+    <script src="assets/app.js?v=20261225-scores" defer></script>
   </head>
   <body data-site-tone="blue">
     <a class="skip-link" href="#results">Skip to results</a>
@@ -138,8 +138,10 @@
     <dialog class="ui-dialog" data-dialog id="work-dialog" aria-labelledby="dialog-title">
       <form method="dialog" id="work-dismiss" class="ui-dialog-dismiss"><button id="dialog-close" aria-label="Close work details">×</button></form>
       <div class="dialog-shell ui-dialog-body">
-        <p class="dialog-kicker" id="dialog-kicker"></p>
-        <h2 id="dialog-title"></h2>
+        <div class="dialog-heading">
+          <h2 id="dialog-title"></h2>
+          <span class="dialog-rank" id="dialog-rank"></span>
+        </div>
         <p class="dialog-subtitle" id="dialog-subtitle"></p>
         <section class="dialog-selection" id="dialog-selection" aria-labelledby="dialog-selection-title" hidden>
           <h3 id="dialog-selection-title">Raw selection record</h3>
