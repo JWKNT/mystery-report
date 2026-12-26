@@ -260,7 +260,14 @@
           + (axisIndex < 0 ? "" : metadataLine([`${row[9 + axisIndex]} ${axes[axisIndex].short.toLocaleLowerCase()}`], "axis-summary"));
       }
     }
-    return escapeHtml(column.show(row));
+    const value = escapeHtml(column.show(row));
+    if (column.className === "numeric axis-column") {
+      const score = column.value(row);
+      if (Number.isFinite(score) && score >= 0 && score <= 100) {
+        return `${value}<span class="axis-track" aria-hidden="true" style="--score:${score}%"></span>`;
+      }
+    }
+    return value;
   }
 
   function renderBody(indices) {

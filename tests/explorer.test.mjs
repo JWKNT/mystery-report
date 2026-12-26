@@ -209,7 +209,9 @@ test(`wide axis columns retain correct values, sorting, and header focus`, async
     data.axes.forEach((axis, index) => {
       const key = isWorks ? axis.key : `score_${axis.key}`;
       const expected = isWorks ? Number(source[12 + index]).toFixed(2) : source[9 + index];
-      assert.ok(firstRow.includes(`<td class="numeric axis-column" data-column="${key}">${expected}</td>`));
+      const score = isWorks ? source[12 + index] : source[9 + index];
+      const track = `<span class="axis-track" aria-hidden="true" style="--score:${score}%"></span>`;
+      assert.ok(firstRow.includes(`<td class="numeric axis-column" data-column="${key}">${expected}${track}</td>`));
       assert.ok(get("#table-head").innerHTML.includes(`class="numeric axis-column" data-column="${key}"`));
       assert.ok(get("#table-head").querySelector(`[data-sort="${key}"]`));
     });
