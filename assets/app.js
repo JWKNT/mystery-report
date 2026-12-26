@@ -91,6 +91,7 @@
     dialogSelection: document.querySelector("#dialog-selection"),
     dialogSelectionStats: document.querySelector("#dialog-selection-stats"),
     dialogAxisBody: document.querySelector("#dialog-axis-body"),
+    agentScoreHeading: document.querySelector("#agent-score-heading"),
     viewWorkPlacements: document.querySelector("#view-work-placements"),
     categoryGuide: document.querySelector("#category-guide"),
   };
@@ -133,6 +134,10 @@
       className: "numeric",
     })),
   ];
+
+  // In a selection dialog the five scores line up with the category means.
+  // Keep the complete column list for sorting and CSV export.
+  const selectionFacts = selectionColumns.filter((column) => column.kind !== "score");
 
   const workSearch = works.map((row) => [text(row[1]), text(row[2]), text(row[3]), mediumLabel(row[5]), row[4]].join(" ").toLocaleLowerCase());
   const selectionSearch = selections.map((row) => [
@@ -279,10 +284,12 @@
     }
     els.tableBody.innerHTML = pageIndices.map((sourceIndex) => {
       const row = source[sourceIndex];
+      const criterion = state.view === "selections" ? selectionLists[row[2]]?.scoreAxis : null;
       const cells = visibleColumns().map((column) => {
         const priority = state.sorts.findIndex((sort) => sort.key === column.key);
         const sort = priority < 0 ? "" : ` data-sort-priority="${priority + 1}"`;
-        return `<td class="${escapeHtml(column.className || "")}" data-column="${escapeHtml(column.key)}"${sort}>${visibleCell(column, row, sourceIndex)}</td>`;
+        const selected = criterion && column.key === `score_${criterion}` ? " data-criterion" : "";
+        return `<td class="${escapeHtml(column.className || "")}" data-column="${escapeHtml(column.key)}"${sort}${selected}>${visibleCell(column, row, sourceIndex)}</td>`;
       }).join("");
       return `<tr>${cells}</tr>`;
     }).join("");
@@ -352,10 +359,10 @@
     window.JehlpUI?.enhance(els.explorer);
   }
 
-  function scoreCell(score) {
+  function scoreCell(score, digits = 2) {
     const track = Number.isFinite(score) && score >= 0 && score <= 100
       ? `<span class="comparison-bar" aria-hidden="true" style="--value:${score}%"></span>` : "";
-    return `<td class="score-cell">${track}<span>${fixed(score)}</span></td>`;
+    return `<td class="score-cell">${track}<span>${fixed(score, digits)}</span></td>`;
   }
 
   function openWork(index, selectionIndex = null) {
@@ -375,13 +382,16 @@
     ].map(([label, value]) => `<div><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>`).join("");
     const selection = selectionIndex === null ? null : selections[selectionIndex];
     els.dialogSelection.hidden = !selection;
-    els.dialogSelectionStats.innerHTML = selection ? selectionColumns.map((column) =>
+    els.agentScoreHeading.hidden = !selection;
+    els.dialogSelectionStats.innerHTML = selection ? selectionFacts.map((column) =>
       `<div><dt>${escapeHtml(column.label)}</dt><dd>${escapeHtml(column.show(selection))}</dd></div>`).join("") : "";
     els.dialogAxisBody.innerHTML = axes.map((axis, axisIndex) => {
-      const selectionIndex = selectionLists.findIndex((selection) => selection.scoreAxis === axis.key);
-      const count = selectionIndex < 0 ? "—" : integer(work[selectionCountStart + selectionIndex]);
-      const meanRank = selectionIndex < 0 ? "—" : fixed(work[meanPlacementStart + selectionIndex], 2);
-      return `<tr><td>${escapeHtml(axis.label)}</td><td><span class="weight-bar" aria-hidden="true" style="--weight:${axis.weight * 100}%"></span>${(axis.weight * 100).toFixed(0)}%</td>${scoreCell(work[adjustedStart + axisIndex])}${scoreCell(work[placementAdjustedStart + axisIndex])}${scoreCell(work[rawStart + axisIndex])}<td>${count}</td><td>${meanRank}</td></tr>`;
+      const listIndex = selectionLists.findIndex((list) => list.scoreAxis === axis.key);
+      const count = listIndex < 0 ? "—" : integer(work[selectionCountStart + listIndex]);
+      const meanRank = listIndex < 0 ? "—" : fixed(work[meanPlacementStart + listIndex], 2);
+      const agentScore = selection ? scoreCell(selection[9 + axisIndex], 0) : "";
+      const selected = selection && selectionLists[selection[2]]?.scoreAxis === axis.key ? " data-criterion" : "";
+      return `<tr${selected}><td>${escapeHtml(axis.label)}</td><td><span class="weight-bar" aria-hidden="true" style="--weight:${axis.weight * 100}%"></span>${(axis.weight * 100).toFixed(0)}%</td>${scoreCell(work[adjustedStart + axisIndex])}${scoreCell(work[placementAdjustedStart + axisIndex])}${scoreCell(work[rawStart + axisIndex])}${agentScore}<td>${count}</td><td>${meanRank}</td></tr>`;
     }).join("");
     els.dialog.showModal();
   }

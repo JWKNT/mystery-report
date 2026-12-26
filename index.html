@@ -22,9 +22,9 @@
     <link rel="stylesheet" href="https://jehlp.net/site-theme/v2/base.css?v=20261009-reading-folio">
     <link rel="stylesheet" href="https://jehlp.net/site-theme/v2/components.css">
     <script src="https://jehlp.net/site-theme/v2/components.js" defer></script>
-    <link rel="stylesheet" href="assets/styles.css?v=20261226-weights">
+    <link rel="stylesheet" href="assets/styles.css?v=20261226-agents">
     <script src="data/consensus-data.js" defer></script>
-    <script src="assets/app.js?v=20261226-weights" defer></script>
+    <script src="assets/app.js?v=20261226-agents" defer></script>
   </head>
   <body data-site-tone="blue">
     <a class="skip-link" href="#results">Skip to results</a>
@@ -150,7 +150,7 @@
         <dl class="dialog-stats" id="dialog-stats"></dl>
         <div class="dialog-table-scroll" data-scroll-region aria-label="Category scores">
           <table class="dialog-table ui-table">
-            <thead><tr><th>Category</th><th>Weight</th><th>Posterior score</th><th>Placement-adjusted mean</th><th>Raw mean</th><th>Selections</th><th>Mean place</th></tr></thead>
+            <thead><tr><th>Category</th><th>Weight</th><th>Posterior score</th><th>Placement-adjusted mean</th><th>Raw mean</th><th id="agent-score-heading" hidden>Agent score</th><th>Selections</th><th>Mean place</th></tr></thead>
             <tbody id="dialog-axis-body"></tbody>
           </table>
         </div>

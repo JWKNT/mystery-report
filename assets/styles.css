@@ -204,6 +204,12 @@ table {
 .results-table th:not(.axis-column) { vertical-align: middle; }
 
 /* Every axis uses the survey's 0–100 scale. The number remains the cell value. */
+.results-table td[data-criterion] {
+  color: var(--blue-dark);
+  font-weight: 700;
+  background-color: var(--surface-blue);
+}
+
 .axis-track {
   display: block;
   position: relative;
@@ -495,10 +501,12 @@ dialog h2 {
 
 .dialog-shell { container-type: inline-size; }
 
+#work-dialog:has(.dialog-selection:not([hidden])) { --dialog-width: 72rem; }
+
 .dialog-selection {
-  margin-top: 18px;
-  padding-block: 12px;
-  border-block: 1px solid var(--line);
+  margin-top: 1rem;
+  padding-top: .8rem;
+  border-top: 1px solid var(--line);
 }
 
 .dialog-selection h3 {
@@ -525,15 +533,9 @@ dialog h2 {
   .dialog-stats div:nth-child(4) { padding-left: 12px; }
   .dialog-stats div:nth-child(3) { padding-right: 12px; border-right: 1px solid var(--line); }
 
-  .selection-stats {
-    grid-template-columns: repeat(15, minmax(0, 1fr));
-  }
-  .selection-stats div { grid-column: span 5; }
-  .selection-stats div:nth-child(n+10) {
-    grid-column: span 3;
-    padding-top: .5rem;
-    border-top: 1px solid var(--line);
-  }
+  .selection-stats { gap: .45rem 1.25rem; }
+  .selection-stats div { display: grid; grid-template-columns: minmax(6rem, 42%) 1fr; gap: .5rem; }
+  .selection-stats dd { margin: 0; }
 }
 
 .dialog-table-scroll {
@@ -567,6 +569,16 @@ dialog h2 {
 }
 .score-cell:nth-child(3) { color: var(--blue-dark); font-weight: 700; }
 .score-cell:nth-child(3) .comparison-bar::before { background: var(--blue); }
+.dialog-table:has(#agent-score-heading:not([hidden])) { min-width: 65rem; }
+.dialog-table:has(#agent-score-heading:not([hidden])) .score-cell { width: 15%; }
+.dialog-table :is(#agent-score-heading, .score-cell:nth-child(6)) { background: var(--surface); }
+.dialog-table .score-cell:nth-child(6) { font-weight: 700; }
+.dialog-table .score-cell:nth-child(6) .comparison-bar::before { background: var(--ink); }
+.dialog-table tr[data-criterion] td { background-color: var(--surface-blue); }
+.dialog-table tr[data-criterion] td:first-child {
+  color: var(--blue-dark);
+  box-shadow: inset .18rem 0 var(--blue);
+}
 @media print { .comparison-bar { display: none; } }
 
 .dialog-table th,
@@ -692,7 +704,6 @@ dialog h2 {
   .active-filter { flex-wrap: wrap; }
   .selection-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
-
   .results-heading,
   .table-footer {
     align-items: start;
@@ -731,4 +742,11 @@ dialog h2 {
   html {
     scroll-behavior: auto;
   }
+}
+
+@container (max-width: 20rem) {
+  .dialog-selection .selection-stats,
+  .dialog-stats { grid-template-columns: minmax(0, 1fr); }
+  .dialog-stats div:nth-child(n) { padding-inline: 0; border-right: 0; }
+  .dialog-actions { flex-wrap: wrap; }
 }

@@ -211,7 +211,8 @@ test(`wide axis columns retain correct values, sorting, and header focus`, async
       const expected = isWorks ? Number(source[12 + index]).toFixed(2) : source[9 + index];
       const score = isWorks ? source[12 + index] : source[9 + index];
       const track = `<span class="axis-track" aria-hidden="true" style="--score:${score}%"></span>`;
-      assert.ok(firstRow.includes(`<td class="numeric axis-column" data-column="${key}">${expected}${track}</td>`));
+      const selected = !isWorks && data.selectionLists[source[2]].scoreAxis === axis.key ? " data-criterion" : "";
+      assert.ok(firstRow.includes(`<td class="numeric axis-column" data-column="${key}"${selected}>${expected}${track}</td>`));
       assert.ok(get("#table-head").innerHTML.includes(`class="numeric axis-column" data-column="${key}"`));
       assert.ok(get("#table-head").querySelector(`[data-sort="${key}"]`));
     });
@@ -247,9 +248,18 @@ test(`raw rows retain all scores in CSV and the exact selection dialog`, async (
   assert.equal(get("#dialog-selection").hidden, false);
   assert.match(get("#dialog-selection-stats").innerHTML, /Raw title/);
   assert.match(get("#dialog-selection-stats").innerHTML, /Canonical work/);
-  assert.equal((get("#dialog-selection-stats").innerHTML.match(/<dt>/g) || []).length, 9 + data.axes.length);
+  assert.equal((get("#dialog-selection-stats").innerHTML.match(/<dt>/g) || []).length, 9);
+  assert.equal(get("#agent-score-heading").hidden, false);
   const selection = data.selections[Number(buttons[0].dataset.selection)];
-  data.axes.forEach((axis, index) => assert.ok(get("#dialog-selection-stats").innerHTML.includes(`<dt>${axis.short} score</dt><dd>${selection[9 + index]}</dd>`)));
+  const rows = get("#dialog-axis-body").innerHTML.split("</tr>");
+  data.axes.forEach((axis, index) => {
+    const selected = axis.key === data.selectionLists[selection[2]].scoreAxis;
+    assert.ok(rows[index].startsWith(`<tr${selected ? " data-criterion" : ""}><td>${axis.label}</td>`));
+    const cells = rows[index].split("</td>");
+    assert.equal(cells.length - 1, 8);
+    const score = selection[9 + index];
+    assert.ok(cells[5].includes(`style="--value:${score}%"></span><span>${score}</span>`));
+  });
   get("#view-work-placements").fire("click");
   assert.equal(get("#work-dialog").open, false);
   assert.equal(get("#axis-filter").value, "all");

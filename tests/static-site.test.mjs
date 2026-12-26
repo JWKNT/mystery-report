@@ -28,7 +28,7 @@ test("page imports the shared site theme and exposes the core controls", async (
   assert.match(html, /favicons\/mystery-report\.png/);
   assert.match(html, /<details class="sort-details">[\s\S]*<summary>Advanced sorting<\/summary>/);
   assert.doesNotMatch(html, /data\/v3\/|dataset-tabs|data-dataset/);
-  assert.match(html, /assets\/app\.js\?v=20261226-weights/);
+  assert.match(html, /assets\/app\.js\?v=20261226-agents/);
   assert.match(html, /<h1 id="results-title">Works<\/h1>/);
   assert.match(html, /data-view="works"/);
   assert.match(html, /data-view="selections"/);
@@ -75,7 +75,10 @@ test("paginated tables flow in the page and retain native labeled semantics", as
   assert.match(app, /function visibleColumns\(\)/);
   assert.match(app, /const currentColumns = columns\(\)/);
   assert.match(app, /const available = columns\(\)/);
-  assert.match(app, /dialogSelectionStats\.innerHTML = selection \? selectionColumns\.map/);
+  assert.match(app, /const selectionFacts = selectionColumns\.filter\(\(column\) => column\.kind !== "score"\)/);
+  assert.match(app, /dialogSelectionStats\.innerHTML = selection \? selectionFacts\.map/);
+  assert.match(app, /selection \? scoreCell\(selection\[9 \+ axisIndex\], 0\) : ""/);
+  assert.match(html, /<th id="agent-score-heading" hidden>Agent score<\/th>/);
   assert.match(app, /const marker = active \? ` <span aria-hidden="true">\$\{direction === 1 \? "↑" : "↓"\}<\/span>`/);
   assert.equal((html.match(/<select\b[^>]*data-ui-select/g) || []).length, 7);
   assert.match(app, /window\.JehlpUI\?\.enhance\(els\.explorer\)/);
