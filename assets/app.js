@@ -352,6 +352,12 @@
     window.JehlpUI?.enhance(els.explorer);
   }
 
+  function scoreCell(score) {
+    const track = Number.isFinite(score) && score >= 0 && score <= 100
+      ? `<span class="comparison-bar" aria-hidden="true" style="--value:${score}%"></span>` : "";
+    return `<td class="score-cell">${track}<span>${fixed(score)}</span></td>`;
+  }
+
   function openWork(index, selectionIndex = null) {
     const work = works[index];
     if (!work) return;
@@ -375,7 +381,7 @@
       const selectionIndex = selectionLists.findIndex((selection) => selection.scoreAxis === axis.key);
       const count = selectionIndex < 0 ? "—" : integer(work[selectionCountStart + selectionIndex]);
       const meanRank = selectionIndex < 0 ? "—" : fixed(work[meanPlacementStart + selectionIndex], 2);
-      return `<tr><td>${escapeHtml(axis.label)}</td><td><span class="weight-bar" aria-hidden="true" style="--weight:${axis.weight * 100}%"></span>${(axis.weight * 100).toFixed(0)}%</td><td>${fixed(work[adjustedStart + axisIndex])}</td><td>${fixed(work[placementAdjustedStart + axisIndex])}</td><td>${fixed(work[rawStart + axisIndex])}</td><td>${count}</td><td>${meanRank}</td></tr>`;
+      return `<tr><td>${escapeHtml(axis.label)}</td><td><span class="weight-bar" aria-hidden="true" style="--weight:${axis.weight * 100}%"></span>${(axis.weight * 100).toFixed(0)}%</td>${scoreCell(work[adjustedStart + axisIndex])}${scoreCell(work[placementAdjustedStart + axisIndex])}${scoreCell(work[rawStart + axisIndex])}<td>${count}</td><td>${meanRank}</td></tr>`;
     }).join("");
     els.dialog.showModal();
   }

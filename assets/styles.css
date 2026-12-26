@@ -535,6 +535,30 @@ dialog h2 {
   min-width: 820px;
 }
 
+.dialog-table th { font-size: var(--text-ui); vertical-align: bottom; }
+.dialog-table th:not(:first-child) { font-family: var(--ui); white-space: normal; }
+.dialog-table td:first-child { font-weight: 600; }
+.dialog-table .score-cell { width: 17%; padding-block: .75rem; white-space: nowrap; }
+.score-cell > span:last-child { display: inline-block; min-width: 6ch; }
+.comparison-bar {
+  display: inline-block;
+  width: calc(100% - 6ch - .65rem);
+  height: .55rem;
+  vertical-align: middle;
+  margin-right: .65rem;
+  background: var(--line);
+}
+.comparison-bar::before {
+  display: block;
+  content: "";
+  height: 100%;
+  width: var(--value);
+  background: var(--muted);
+}
+.score-cell:nth-child(3) { color: var(--blue-dark); font-weight: 700; }
+.score-cell:nth-child(3) .comparison-bar::before { background: var(--blue); }
+@media print { .comparison-bar { display: none; } }
+
 .dialog-table th,
 .dialog-table td {
   position: static;
@@ -548,7 +572,7 @@ dialog h2 {
   white-space: nowrap;
 }
 
-.dialog-table th:not(:first-child),
+.dialog-table th:not(:first-child) { text-align: right; }
 .dialog-table td:not(:first-child) {
   font-family: var(--mono);
   text-align: right;

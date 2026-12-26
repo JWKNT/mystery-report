@@ -28,7 +28,7 @@ test("page imports the shared site theme and exposes the core controls", async (
   assert.match(html, /favicons\/mystery-report\.png/);
   assert.match(html, /<details class="sort-details">[\s\S]*<summary>Advanced sorting<\/summary>/);
   assert.doesNotMatch(html, /data\/v3\/|dataset-tabs|data-dataset/);
-  assert.match(html, /assets\/app\.js\?v=20261225-comparisons/);
+  assert.match(html, /assets\/app\.js\?v=20261225-scores/);
   assert.match(html, /<h1 id="results-title">Works<\/h1>/);
   assert.match(html, /data-view="works"/);
   assert.match(html, /data-view="selections"/);
