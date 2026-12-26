@@ -22,9 +22,9 @@
     <link rel="stylesheet" href="https://jehlp.net/site-theme/v2/base.css?v=20261009-reading-folio">
     <link rel="stylesheet" href="https://jehlp.net/site-theme/v2/components.css">
     <script src="https://jehlp.net/site-theme/v2/components.js" defer></script>
-    <link rel="stylesheet" href="assets/styles.css?v=20261129-one-dataset">
+    <link rel="stylesheet" href="assets/styles.css?v=20261225-sort">
     <script src="data/consensus-data.js" defer></script>
-    <script src="assets/app.js?v=20261129-one-dataset" defer></script>
+    <script src="assets/app.js?v=20261225-sort" defer></script>
   </head>
   <body data-site-tone="blue">
     <a class="skip-link" href="#results">Skip to results</a>
@@ -80,38 +80,35 @@
         <button type="button" id="export-csv">Export CSV</button>
       </section>
 
-      <details class="sort-details">
-        <summary>Advanced sorting</summary>
-        <section class="sort-builder" aria-label="Multi-column sorting">
-          <span class="sort-caption">Order</span>
-          <label for="primary-sort">
-            <span>First</span>
-            <select id="primary-sort" data-ui-select></select>
-          </label>
-          <label for="primary-direction">
-            <span>Direction</span>
-            <select id="primary-direction" data-ui-select></select>
-          </label>
-          <span class="sort-then" aria-hidden="true">then</span>
-          <label for="secondary-sort">
-            <span>Second</span>
-            <select id="secondary-sort" data-ui-select><option value="">None</option></select>
-          </label>
-          <label for="secondary-direction">
-            <span>Direction</span>
-            <select id="secondary-direction" data-ui-select disabled></select>
-          </label>
-        </section>
-      </details>
-
       <div class="active-filter" id="active-work-filter" hidden>
         <span id="active-work-filter-label"></span>
         <button type="button" class="text-button" id="clear-work-filter">Clear work filter</button>
       </div>
 
       <section class="results" id="results" aria-labelledby="results-title" tabindex="-1">
+        <div class="sr-only"><h1 id="results-title">Works</h1></div>
         <div class="results-heading">
-          <h1 id="results-title">Works</h1>
+          <details class="sort-details">
+            <summary>Advanced sorting</summary>
+            <section class="sort-builder" aria-label="Multi-column sorting">
+              <label for="primary-sort">
+                <span>Sort by</span>
+                <select id="primary-sort" data-ui-select></select>
+              </label>
+              <label for="primary-direction">
+                <span><span class="sr-only">Primary </span>Order</span>
+                <select id="primary-direction" data-ui-select></select>
+              </label>
+              <label for="secondary-sort">
+                <span>Then by</span>
+                <select id="secondary-sort" data-ui-select><option value="">None</option></select>
+              </label>
+              <label for="secondary-direction">
+                <span><span class="sr-only">Secondary </span>Order</span>
+                <select id="secondary-direction" data-ui-select disabled></select>
+              </label>
+            </section>
+          </details>
           <p id="result-status" class="result-status" role="status" aria-live="polite"></p>
         </div>
 

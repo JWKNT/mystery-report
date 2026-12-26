@@ -214,6 +214,7 @@ test(`wide axis columns retain correct values, sorting, and header focus`, async
     const sortKey = isWorks ? data.axes[0].key : `score_${data.axes[0].key}`;
     get("#table-head").querySelector(`[data-sort="${sortKey}"]`).fire("click");
     assert.match(get("#result-status").textContent, /high to low/);
+    assert.equal(get("#table-body").innerHTML.split(`data-column="${sortKey}" data-sort-priority="1"`).length - 1, 50);
     assert.ok(get("#table-head").innerHTML.includes(`data-column="${sortKey}" aria-sort="descending"`));
     assert.deepEqual(get("#table-head").querySelector(`[data-sort="${sortKey}"]`).interactions, [
       { kind: "focus", options: { preventScroll: true } },

@@ -247,7 +247,7 @@
       if (column.key === "title") return workTitleButton(sourceIndex, text(row[1]))
         + metadataLine([text(row[3]), row[4], mediumLabel(row[5])]);
       if (column.key === "consensusScore") return `<span class="row-score">${fixed(row[6])}</span>`
-        + metadataLine([`${integer(row[10])} raters`, percent(row[11])]);
+        + metadataLine([`${integer(row[10])} ${row[10] === 1 ? "rater" : "raters"}`, percent(row[11])]);
     } else {
       if (column.key === "rawTitle") return workTitleButton(row[8], text(row[4]), sourceIndex)
         + metadataLine([text(row[5]), row[6], mediumLabel(row[7])])
@@ -271,7 +271,9 @@
     els.tableBody.innerHTML = pageIndices.map((sourceIndex) => {
       const row = source[sourceIndex];
       const cells = visibleColumns().map((column) => {
-        return `<td class="${escapeHtml(column.className || "")}" data-column="${escapeHtml(column.key)}">${visibleCell(column, row, sourceIndex)}</td>`;
+        const priority = state.sorts.findIndex((sort) => sort.key === column.key);
+        const sort = priority < 0 ? "" : ` data-sort-priority="${priority + 1}"`;
+        return `<td class="${escapeHtml(column.className || "")}" data-column="${escapeHtml(column.key)}"${sort}>${visibleCell(column, row, sourceIndex)}</td>`;
       }).join("");
       return `<tr>${cells}</tr>`;
     }).join("");

@@ -28,7 +28,7 @@ test("page imports the shared site theme and exposes the core controls", async (
   assert.match(html, /favicons\/mystery-report\.png/);
   assert.match(html, /<details class="sort-details">[\s\S]*<summary>Advanced sorting<\/summary>/);
   assert.doesNotMatch(html, /data\/v3\/|dataset-tabs|data-dataset/);
-  assert.match(html, /assets\/app\.js\?v=20261129-one-dataset/);
+  assert.match(html, /assets\/app\.js\?v=20261225-sort/);
   assert.match(html, /<h1 id="results-title">Works<\/h1>/);
   assert.match(html, /data-view="works"/);
   assert.match(html, /data-view="selections"/);
@@ -65,7 +65,8 @@ test("paginated tables flow in the page and retain native labeled semantics", as
   assert.doesNotMatch(html, /class="table-scroll"/);
   assert.match(css, /\.results-table \{\s*table-layout: fixed;/);
   assert.match(css, /\.results-table th\.axis-column \{ width: 10\.5%; \}/);
-  assert.match(css, /@media \(max-width: 1100px\) \{\s*\.results-table \.axis-column \{ display: none; \}/);
+  assert.match(css, /\.table-flow \{\s*container-type: inline-size;/);
+  assert.match(css, /@container \(max-width: 64rem\) \{\s*\.results-table \.axis-column \{ display: none; \}/);
   assert.match(css, /\.results-table th:first-child \{ width: 20%; \}/);
   assert.match(css, /\.results-table th:is\(\[data-column="consensusScore"\], \[data-column="place"\]\) \{ width: 26%; \}/);
   assert.doesNotMatch(css, /\.results-table th:last-child/);

@@ -6,7 +6,7 @@ body {
 }
 
 main {
-  width: min(1280px, calc(100% - 44px));
+  width: var(--site-frame-width);
   margin-inline: auto;
 }
 
@@ -20,12 +20,12 @@ main {
 }
 
 .controls {
-  padding: 18px 0 10px;
+  padding: .625rem 0 .25rem;
 }
 
 .search-control {
   position: relative;
-  flex: 1 1 330px;
+  flex: 1 1 16rem;
 }
 
 .search-control input {
@@ -100,8 +100,8 @@ dialog button:focus-visible {
 }
 
 .sort-builder {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1.3fr) minmax(0, 1fr));
   align-items: end;
   gap: 8px 12px;
   padding: 10px 0 11px;
@@ -121,35 +121,16 @@ dialog button:focus-visible {
 
 .sort-builder label {
   display: grid;
+  min-width: 0;
   gap: 3px;
   color: var(--muted);
   font-size: var(--text-ui, .875rem);
   font-family: var(--ui, var(--serif));
 }
 
-.sort-caption {
-  align-self: center;
-  margin-right: 3px;
-  color: var(--muted-strong);
-  font-size: var(--text-ui, .875rem);
-  font-family: var(--ui, var(--serif));
-  font-weight: 600;
-}
-
-.sort-builder select[id$="-sort"] {
-  min-width: 160px;
-}
-
-.sort-builder select[id$="-direction"] {
-  min-width: 132px;
-}
-
-.sort-then {
-  align-self: center;
-  margin: 0 2px;
-  color: var(--muted);
-  font-size: var(--text-meta, .75rem);
-  font-style: italic;
+.sort-builder select {
+  width: 100%;
+  min-width: 0;
 }
 
 .active-filter {
@@ -168,23 +149,18 @@ dialog button:focus-visible {
   font-family: var(--mono);
 }
 
-.results {
-  padding-top: 28px;
-}
-
 .results-heading {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 24px;
-  padding-bottom: 14px;
+  flex-wrap: wrap;
+  gap: .25rem 1.5rem;
+  padding: .25rem 0 .5rem;
 }
 
-.results-heading h1 {
-  margin: 0;
-  font-size: clamp(1.75rem, 3vw, 2rem);
-  line-height: 1.12;
-  font-weight: 700;
+.sort-details[open] {
+  width: 100%;
+  min-width: 0;
 }
 
 .result-status {
@@ -195,6 +171,7 @@ dialog button:focus-visible {
 }
 
 .table-flow {
+  container-type: inline-size;
   max-width: 100%;
   border-top: 1px solid var(--line-strong);
   border-bottom: 1px solid var(--line-strong);
@@ -217,7 +194,7 @@ table {
 .results-table th:first-child { width: 6%; }
 .results-table th:is([data-column="consensusScore"], [data-column="place"]) { width: 11%; }
 .results-table th.axis-column { width: 10.5%; }
-.results-table th.axis-column button { padding-inline: 4px; }
+.results-table th.axis-column button { padding-inline: 4px 8px; }
 .results-table .axis-summary { display: none; }
 
 th {
@@ -249,14 +226,23 @@ th[data-sort-priority] button {
 }
 
 td {
-  padding: 9px 8px;
+  padding: .5rem;
   border-bottom: 1px solid var(--line);
   color: var(--muted-strong);
   vertical-align: top;
   overflow-wrap: anywhere;
 }
 
-tbody tr:hover td {
+/* Mirror the sort keys on the body so the active measure stays easy to follow. */
+.results-table td[data-sort-priority="1"] {
+  background: color-mix(in srgb, var(--surface-blue) 65%, var(--paper));
+  color: var(--blue-dark);
+}
+.results-table td[data-sort-priority="2"] { color:var(--blue-dark); }
+.results-table th[aria-sort] { border-bottom-color:var(--blue); }
+.results-table td[data-column="consensusScore"] .row-score { font-weight:600; }
+.results-table tr:is(:hover, :focus-within) td,
+.dialog-table tbody tr:hover td {
   background: var(--surface);
 }
 
@@ -525,7 +511,8 @@ dialog h2 {
   background: var(--surface);
 }
 
-@media (max-width: 1100px) {
+/* Choose summary columns when a larger text size leaves too little space. */
+@container (max-width: 64rem) {
   .results-table .axis-column { display: none; }
   .results-table .axis-summary { display: block; }
   .results-table th:first-child { width: 20%; }
@@ -580,11 +567,8 @@ dialog h2 {
   }
 
   .sort-builder {
-    display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
   }
-
-  .sort-builder label { min-width: 0; }
 
   .results-table :is(th button, td) { padding-inline: 5px; }
   .results-table th:first-child button { text-align: left; }
@@ -592,18 +576,6 @@ dialog h2 {
 
   .active-filter { flex-wrap: wrap; }
   .selection-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-
-  .sort-caption,
-  .sort-then {
-    grid-column: 1 / -1;
-    margin: 0;
-  }
-
-  .sort-builder select[id$="-sort"],
-  .sort-builder select[id$="-direction"] {
-    width: 100%;
-    min-width: 0;
-  }
 
   .category-guide {
     grid-template-columns: 1fr;
@@ -624,7 +596,7 @@ dialog h2 {
     flex-direction: column;
   }
 
-  .results-heading { gap: 8px; }
+  .results-heading { gap: .125rem; }
 
   .result-status {
     text-align: left;
